@@ -1,0 +1,47 @@
+{% extends "base.html" %}{% block title %}Dashboard · PennyPilot{% endblock %}{% block content %}
+<div class="welcome"><div><p class="eyebrow">{{month}} · YOUR OVERVIEW</p><h1>Good to see you, {{user.name.split(' ')[0]}}.</h1><p class="muted">A clearer view of your money starts here.</p></div><div class="currency-note">All amounts in <b>INR (₹)</b></div></div>
+<section class="stats"><article><span>Recorded income</span><strong>₹{{'{:,.0f}'.format(income)}}</strong><small>This month</small></article><article><span>Expenses</span><strong>₹{{'{:,.0f}'.format(expenses)}}</strong><small>This month</small></article><article><span>Net cash flow</span><strong class="{{'positive' if balance>=0 else 'negative'}}">₹{{'{:,.0f}'.format(balance)}}</strong><small>Income minus expenses</small></article></section>
+<div class="dashboard-grid"><section class="panel"><div class="panel-head"><div><p class="eyebrow">ACTIVITY</p><h2>Add a transaction</h2></div></div><form class="form-grid" method="post" action="/transactions/add">
+<label>Type<select name="kind"><option value="expense">Expense</option><option value="income">Income</option></select></label><label>Category<select name="category"><option>Food</option><option>Shopping</option><option>Transport</option><option>Entertainment</option><option>Education</option><option>Rent</option><option>Bills</option><option>Salary</option><option>Other</option></select></label><label>Amount (₹)<input name="amount" type="number" min="0.01" step="0.01" required placeholder="e.g. 450"></label><label>Date<input name="txn_date" type="date" value="{{month}}-{{'%02d'|format(1)}}" required></label><label class="full">Note (optional)<input name="note" placeholder="e.g. Lunch with friends"></label><button class="btn full" type="submit">Save transaction</button></form></section>
+<section class="panel"><p class="eyebrow">SPENDING BREAKDOWN</p><h2>Where it goes</h2>{% if categories %}<canvas id="spendChart" height="210"></canvas>{% else %}<div class="empty">Your category chart will appear after you add expenses.</div>{% endif %}</section></div>
+<div class="dashboard-grid lower"><section class="panel"><p class="eyebrow">RECENT ACTIVITY</p><h2>Transactions</h2>{% if rows %}<div class="table-wrap"><table><thead><tr><th>Date</th><th>Details</th><th>Amount</th><th></th></tr></thead><tbody>{% for r in rows %}<tr><td>{{r.txn_date}}</td><td><b>{{r.category}}</b><small>{{r.note}}</small></td><td class="{{'positive' if r.kind=='income' else ''}}">{{'+' if r.kind=='income' else '−'}}₹{{'{:,.2f}'.format(r.amount)}}</td><td><form method="post" action="/transactions/{{r.id}}/delete"><button class="icon-btn" title="Delete">×</button></form></td></tr>{% endfor %}</tbody></table></div>{% else %}<div class="empty">No transactions yet. Add your first one above.</div>{% endif %}</section>
+<section class="panel"><p class="eyebrow">PLAN AHEAD</p><h2>Monthly budgets</h2><form method="post" action="/budgets/add" class="stack"><input name="category" placeholder="Category (e.g. Food)" required><input name="monthly_limit" type="number" min="1" step=".01" placeholder="Monthly limit (₹)" required><button class="btn secondary" type="submit">Save budget</button></form>{% for b in budgets %}<div class="budget-row"><div><b>{{b.category}}</b><span>₹{{'{:,.0f}'.format(b.monthly_limit)}} limit</span></div>{% set spent=categories.get(b.category,0) %}<div class="progress"><i style="width:{{[100,(spent/b.monthly_limit*100)]|min}}%"></i></div><small>₹{{'{:,.0f}'.format(spent)}} used</small></div>{% else %}<p class="muted">Create a category budget to monitor spending.</p>{% endfor %}</section></div>
+<div class="dashboard-grid lower"><section class="panel"><p class="eyebrow">FUTURE YOU</p><h2>Savings goals</h2><form method="post" action="/goals/add" class="stack"><input name="title" placeholder="Goal (e.g. New laptop)" required><input name="target" type="number" min="1" placeholder="Target amount (₹)" required><button class="btn secondary">Create goal</button></form>{% for g in goals %}<div class="goal"><div><b>{{g.title}}</b><span>₹{{'{:,.0f}'.format(g.saved)}} / ₹{{'{:,.0f}'.format(g.target)}}</span></div><div class="progress"><i style="width:{{[100,g.saved/g.target*100]|min}}%"></i></div><form method="post" action="/goals/{{g.id}}/add" class="inline-form"><input name="amount" type="number" min="1" step=".01" placeholder="Add savings ₹" required><button class="small-btn">Add</button></form></div>{% else %}<p class="muted">Create a savings goal to track progress.</p>{% endfor %}</section>
+<section class="panel assistant"><p class="eyebrow">PENNYPILOT AI AGENT</p><h2>Ask about your money</h2>
+<p class="muted">I can look up your numbers, check budgets, forecast the month and even add a transaction for you.</p>
+<div class="mode-badge {{agent_mode}}" id="agentMode">{% if agent_mode=='ai' %}● AI mode: {{agent_label}}{% else %}● Basic mode: quick answers (set up a free AI provider for full AI){% endif %}</div>
+<div id="chatLog" class="chat-log"><div class="bot-msg">Hi {{user.name.split(' ')[0]}}! Ask me anything about your money, like “Am I over budget?” or “Add ₹150 for lunch today”.</div></div>
+<div class="chips" id="chips"><button type="button" data-q="Give me a summary of this month">Summary</button><button type="button" data-q="Am I over budget?">Over budget?</button><button type="button" data-q="Where am I spending the most?">Top spending</button><button type="button" data-q="Forecast my month-end spending">Forecast</button><button type="button" data-q="Give me tips to save more">Saving tips</button></div>
+<form id="chatForm" class="chat-form"><input id="chatInput" placeholder="Ask or tell me something…" maxlength="500" required autocomplete="off"><button type="button" id="micBtn" class="mic-btn" title="Speak your question" hidden>🎤</button><button class="btn">Send</button></form>
+<div class="assistant-tools"><label><input type="checkbox" id="speakToggle"> Read replies aloud</label><a href="/agent/report?format=html" target="_blank">Printable report</a><a href="/agent/report">Download .md</a><button type="button" id="forgetBtn" class="linklike">Clear memory</button></div>
+<small class="muted">AI assistant · Not investment advice · Replies use only your own data</small></section></div>
+<script>
+const chartData={{categories|tojson}};
+if(Object.keys(chartData).length){new Chart(document.getElementById('spendChart'),{type:'doughnut',data:{labels:Object.keys(chartData),datasets:[{data:Object.values(chartData),borderWidth:0}]},options:{plugins:{legend:{position:'bottom'}},cutout:'66%'}});}
+(function(){
+const log=document.getElementById('chatLog'),form=document.getElementById('chatForm'),input=document.getElementById('chatInput');
+const speak=document.getElementById('speakToggle'),mic=document.getElementById('micBtn'),badge=document.getElementById('agentMode');
+function add(cls,text,meta){const d=document.createElement('div');d.className=cls;d.textContent=text;if(meta&&meta.length){const m=document.createElement('small');m.className='meta';m.textContent='Looked at: '+meta.join(', ');d.appendChild(m);}log.appendChild(d);log.scrollTop=log.scrollHeight;return d;}
+function say(t){if(speak.checked&&'speechSynthesis' in window){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='en-IN';speechSynthesis.speak(u);}}
+async function send(msg){
+  msg=(msg||'').trim();if(!msg)return;
+  add('user-msg',msg);input.value='';
+  const wait=add('bot-msg typing','Thinking…');
+  try{
+    const res=await fetch('/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:msg})});
+    const data=await res.json();wait.remove();
+    add('bot-msg',data.reply,data.tools_used);say(data.reply);
+    if((data.tools_used||[]).includes('added a transaction')){add('bot-msg','Saved! Refresh the page to see it in your dashboard.');}
+    if(data.mode==='ai'){badge.className='mode-badge ai';badge.textContent='● AI mode: '+data.provider;}else if(data.mode==='rules'&&badge.classList.contains('ai')){badge.className='mode-badge rules';badge.textContent='● AI unavailable right now: using quick answers';}
+  }catch(err){wait.remove();add('bot-msg','Sorry, I could not connect. Please try again.');}
+}
+form.addEventListener('submit',e=>{e.preventDefault();send(input.value);});
+document.getElementById('chips').addEventListener('click',e=>{const q=e.target.dataset&&e.target.dataset.q;if(q)send(q);});
+document.getElementById('forgetBtn').addEventListener('click',async()=>{if(!confirm('Erase the assistant memory of your chats and saved notes?'))return;try{await fetch('/agent/forget',{method:'POST'});add('bot-msg','Done. I have cleared my memory of our conversation.');}catch(e){add('bot-msg','Could not clear memory right now.');}});
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+if(SR){mic.hidden=false;const rec=new SR();rec.lang='en-IN';rec.interimResults=false;
+  rec.onresult=e=>{input.value=e.results[0][0].transcript;mic.classList.remove('on');send(input.value);};
+  rec.onend=()=>mic.classList.remove('on');rec.onerror=()=>mic.classList.remove('on');
+  mic.addEventListener('click',()=>{try{mic.classList.add('on');rec.start();}catch(e){mic.classList.remove('on');}});}
+})();
+</script>{% endblock %}

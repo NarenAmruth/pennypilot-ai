@@ -1,0 +1,81 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{% block title %}PennyPilot AI{% endblock %}</title><link rel="stylesheet" href="{{ url_for('static',filename='style.css') }}">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script></head><body>
+<nav><a class="brand" href="/">✦ PennyPilot <span>AI</span></a><div class="nav-actions"><details class="appearance-menu"><summary>⚙ Appearance</summary><div class="appearance-panel">
+<strong>Monkeytype themes</strong><p>Choose a preset or fine-tune every colour. Your choice is saved in this browser.</p>
+<label>Theme preset<select id="theme-preset"><option value="custom">Custom colours</option></select></label>
+<div class="theme-status" id="theme-status">Loading theme library…</div>
+<div class="theme-colours">
+<label>Background<input type="color" data-theme-color="paper" value="#f7f9f7"></label>
+<label>Cards / navigation<input type="color" data-theme-color="surface" value="#ffffff"></label>
+<label>Main text<input type="color" data-theme-color="ink" value="#17251f"></label>
+<label>Accent<input type="color" data-theme-color="accent" value="#176b4b"></label>
+<label>Muted text<input type="color" data-theme-color="muted" value="#738078"></label>
+<label>Borders<input type="color" data-theme-color="line" value="#e5ebe7"></label>
+</div>
+<label>Font<select id="font-choice"><option value="DM Sans">DM Sans</option><option value="Arial">Arial</option><option value="Georgia">Georgia</option><option value="monospace">Monospace</option><option value="Manrope">Manrope</option></select></label>
+<div class="appearance-actions"><button type="button" id="reset-appearance">Reset</button><button type="button" id="close-appearance">Done</button></div>
+</div></details>{% if session.get('user_id') %}<a href="/dashboard">Dashboard</a><a href="/logout">Log out</a>{% else %}<a href="/login">Log in</a><a href="/register">Get started</a>{% endif %}</div></nav>
+<main>{% with messages=get_flashed_messages(with_categories=true) %}{% for category,message in messages %}<div class="flash {{category}}">{{message}}</div>{% endfor %}{% endwith %}{% block content %}{% endblock %}</main>
+<footer>Demo project · Uses manually entered data · Not financial or investment advice</footer><script>
+(function(){
+ const defaults={paper:'#f7f9f7',surface:'#ffffff',ink:'#17251f',accent:'#176b4b',muted:'#738078',line:'#e5ebe7',font:'DM Sans',theme:'original'};
+ const fallback={
+  'serika dark':['#323437','#2c2e31','#d1d0c5','#e2b714','#646669'],
+  'serika':['#e1e1e3','#d1d3d8','#323437','#e2b714','#92949b'],
+  '8008':['#333a45','#2e343d','#e9ecf0','#f44c7f','#939eae'],
+  '80s after dark':['#1b1d36','#17182c','#e1e7ec','#fca6d1','#99d6ea'],
+  'arch':['#0c0d11','#171a25','#f6f5f5','#7ebab5','#454864'],
+  'aurora':['#011926','#000c13','#ffffff','#00e980','#245c69'],
+  'beach':['#ffeead','#f7dc8f','#5b7869','#96ceb4','#ffcc5c'],
+  'carbon':['#313131','#2b2b2b','#f5e6c8','#f66e0d','#616161'],
+  'catppuccin':['#1e1e2e','#181825','#cdd6f4','#cba6f7','#7f849c'],
+  'cherry blossom':['#323437','#2d2f31','#d1d0c5','#d65ccc','#787d82'],
+  'cyberspace':['#181c18','#131613','#c2fbe1','#00ce7c','#9578d3'],
+  'dark':['#111111','#191919','#eeeeee','#eeeeee','#444444'],
+  'dark magic girl':['#091f2c','#071823','#a288d9','#f5b1cc','#93e8d3'],
+  'discord':['#313338','#2b2d31','#dcdee3','#5a65ea','#565861'],
+  'dracula':['#282a36','#20222c','#f8f8f2','#bd93f9','#6272a4'],
+  'earthsong':['#292521','#1d1b18','#e6c7a8','#509452','#f5ae2d'],
+  'everblush':['#141b1e','#232a2d','#dadada','#8ccf7e','#838887'],
+  'fire':['#0f0000','#200a0a','#ffffff','#b31313','#683434'],
+  'gruvbox dark':['#282828','#1d2021','#ebdbb2','#fabd2f','#928374'],
+  'matrix':['#000000','#101010','#00ff41','#00ff41','#008f11'],
+  'miami nights':['#18181a','#22212c','#e7e7e7','#e4609b','#5ee6d0'],
+  'monkeytype classic':['#323437','#2c2e31','#d1d0c5','#e2b714','#646669'],
+  'nord':['#2e3440','#3b4252','#eceff4','#88c0d0','#81a1c1'],
+  'ocean':['#0f2027','#152b33','#e5f4f7','#39c5bb','#568b9f'],
+  'paper':['#f4f1ea','#e8e3d8','#333333','#a35d36','#9b9488'],
+  'purple':['#211b2c','#2b2338','#f2e9ff','#b58cff','#78658f'],
+  'solarized dark':['#002b36','#073642','#839496','#b58900','#586e75'],
+  'solarized light':['#fdf6e3','#eee8d5','#657b83','#b58900','#93a1a1'],
+  'terminal':['#101010','#1a1a1a','#d0d0d0','#33ff66','#666666'],
+  'vice city':['#1a103d','#26164f','#f7e8ff','#ff71ce','#01cdfe'],
+  'witch girl':['#2b213a','#352844','#f2e6ff','#e0a6ff','#a68bbd']
+ };
+ const keys=['paper','surface','ink','accent','muted','line'];
+ let saved={...defaults};
+ try{saved={...defaults,...JSON.parse(localStorage.getItem('pennypilot-appearance')||'{}')}}catch(e){}
+ const select=document.getElementById('theme-preset');
+ function save(){localStorage.setItem('pennypilot-appearance',JSON.stringify(saved))}
+ function apply(){const r=document.documentElement;r.style.setProperty('--paper',saved.paper);r.style.setProperty('--white',saved.surface);r.style.setProperty('--ink',saved.ink);r.style.setProperty('--green',saved.accent);r.style.setProperty('--muted',saved.muted);r.style.setProperty('--line',saved.line);r.style.setProperty('--font',saved.font);document.querySelectorAll('[data-theme-color]').forEach(el=>el.value=saved[el.dataset.themeColor]);const f=document.getElementById('font-choice');if(f)f.value=saved.font;}
+ function useTheme(name,colors){saved={...saved,theme:name,paper:colors[0],surface:colors[1],ink:colors[2],accent:colors[3],muted:colors[4],line:colors[1]};apply();if(select)select.value=name;save();}
+ function addThemes(themes){Object.keys(themes).sort((a,b)=>a.localeCompare(b)).forEach(name=>{if([...select.options].some(o=>o.value===name))return;const o=document.createElement('option');o.value=name;o.textContent=name.replaceAll('_',' ');select.appendChild(o)});}
+ addThemes(fallback);
+ // Fetch the live official Monkeytype theme catalogue; built-in presets remain available offline.
+ fetch('https://raw.githubusercontent.com/monkeytypegame/monkeytype/master/frontend/src/ts/constants/themes.ts').then(r=>{if(!r.ok)throw Error('catalogue unavailable');return r.text()}).then(source=>{
+  const themes={};const re=/(?:^|\n)\s*(?:"([^"]+)"|([a-zA-Z0-9_]+))\s*:\s*\{([\s\S]*?)\n\s*\},?/g;let m;
+  while((m=re.exec(source))!==null){const name=(m[1]||m[2]||'').toLowerCase();const block=m[3];const get=k=>(block.match(new RegExp("\\b"+k+"\\s*:\\s*[\"\'](#[0-9a-fA-F]{3,8})[\"\']"))||[])[1];const bg=get('bg'),surface=get('subAlt')||bg,text=get('text'),accent=get('main'),muted=get('sub');if(bg&&surface&&text&&accent&&muted)themes[name]=[bg,surface,text,accent,muted];}
+  addThemes(themes);document.getElementById('theme-status').textContent=Object.keys(themes).length+' official Monkeytype themes loaded';
+  window.pennyThemes={...fallback,...themes};
+  if(saved.theme&&window.pennyThemes[saved.theme])select.value=saved.theme;
+ }).catch(()=>{document.getElementById('theme-status').textContent='Offline mode · '+Object.keys(fallback).length+' built-in presets';window.pennyThemes=fallback;});
+ window.pennyThemes=fallback;
+ select?.addEventListener('change',()=>{const name=select.value;if(name==='custom'){saved.theme='custom';save();return;}const c=window.pennyThemes[name];if(c)useTheme(name,c)});
+ document.querySelectorAll('[data-theme-color]').forEach(el=>el.addEventListener('input',()=>{saved[el.dataset.themeColor]=el.value;saved.theme='custom';if(select)select.value='custom';apply();save()}));
+ document.getElementById('font-choice')?.addEventListener('change',e=>{saved.font=e.target.value;apply();save()});
+ document.getElementById('reset-appearance')?.addEventListener('click',()=>{saved={...defaults};apply();select.value='custom';localStorage.removeItem('pennypilot-appearance')});
+ document.getElementById('close-appearance')?.addEventListener('click',()=>document.querySelector('.appearance-menu').removeAttribute('open'));
+ apply();if(saved.theme&&saved.theme!=='original')select.value=saved.theme;
+})();
+</script></body></html>

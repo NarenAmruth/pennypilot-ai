@@ -1,0 +1,45 @@
+test_40_tool_then_answer (tests.test_pennypilot.TestAgentReActLoop.test_40_tool_then_answer) ... ok
+test_41_agent_can_add_transaction_after_validation (tests.test_pennypilot.TestAgentReActLoop.test_41_agent_can_add_transaction_after_validation) ... ok
+test_42_bad_tool_arguments_are_rejected (tests.test_pennypilot.TestAgentReActLoop.test_42_bad_tool_arguments_are_rejected) ... ok
+test_43_unknown_tool_does_not_crash (tests.test_pennypilot.TestAgentReActLoop.test_43_unknown_tool_does_not_crash) ... ok
+test_44_provider_failure_falls_back_to_rules (tests.test_pennypilot.TestAgentReActLoop.test_44_provider_failure_falls_back_to_rules) ... [PennyPilot agent] Ollama (on this computer) unavailable, using rules: network down
+ok
+test_45_runaway_tool_loop_is_capped (tests.test_pennypilot.TestAgentReActLoop.test_45_runaway_tool_loop_is_capped) ... [PennyPilot agent] Ollama (on this computer) unavailable, using rules: agent used too many steps
+ok
+test_46_memory_saved_and_forgotten (tests.test_pennypilot.TestAgentReActLoop.test_46_memory_saved_and_forgotten) ... ok
+test_47_conversation_history_sent_to_model (tests.test_pennypilot.TestAgentReActLoop.test_47_conversation_history_sent_to_model) ... ok
+test_48_rate_limit (tests.test_pennypilot.TestAgentReActLoop.test_48_rate_limit) ... ok
+test_49_system_prompt_has_guardrails (tests.test_pennypilot.TestAgentReActLoop.test_49_system_prompt_has_guardrails) ... ok
+test_01_landing_page_loads (tests.test_pennypilot.TestAuth.test_01_landing_page_loads) ... ok
+test_02_register_and_reach_dashboard (tests.test_pennypilot.TestAuth.test_02_register_and_reach_dashboard) ... ok
+test_03_short_password_rejected (tests.test_pennypilot.TestAuth.test_03_short_password_rejected) ... ok
+test_04_password_is_hashed (tests.test_pennypilot.TestAuth.test_04_password_is_hashed) ... ok
+test_05_duplicate_email_rejected (tests.test_pennypilot.TestAuth.test_05_duplicate_email_rejected) ... ok
+test_06_login_wrong_password (tests.test_pennypilot.TestAuth.test_06_login_wrong_password) ... ok
+test_07_login_ok_and_logout (tests.test_pennypilot.TestAuth.test_07_login_ok_and_logout) ... ok
+test_08_dashboard_requires_login (tests.test_pennypilot.TestAuth.test_08_dashboard_requires_login) ... ok
+test_20_users_cannot_see_each_others_chat_answers (tests.test_pennypilot.TestDataIsolation.test_20_users_cannot_see_each_others_chat_answers) ... ok
+test_21_cannot_delete_other_users_transaction (tests.test_pennypilot.TestDataIsolation.test_21_cannot_delete_other_users_transaction) ... ok
+test_22_report_is_scoped_to_signed_in_user (tests.test_pennypilot.TestDataIsolation.test_22_report_is_scoped_to_signed_in_user) ... ok
+test_23_chat_requires_login (tests.test_pennypilot.TestDataIsolation.test_23_chat_requires_login) ... ok
+test_50_report_json (tests.test_pennypilot.TestReports.test_50_report_json) ... ok
+test_51_report_markdown_download (tests.test_pennypilot.TestReports.test_51_report_markdown_download) ... ok
+test_52_report_html_escapes_user_text (tests.test_pennypilot.TestReports.test_52_report_html_escapes_user_text) ... ok
+test_30_mode_is_rules_without_key (tests.test_pennypilot.TestRuleBasedAssistant.test_30_mode_is_rules_without_key) ... ok
+test_31_monthly_spend_answer (tests.test_pennypilot.TestRuleBasedAssistant.test_31_monthly_spend_answer) ... ok
+test_32_food_spend_answer (tests.test_pennypilot.TestRuleBasedAssistant.test_32_food_spend_answer) ... ok
+test_33_over_budget_detected (tests.test_pennypilot.TestRuleBasedAssistant.test_33_over_budget_detected) ... ok
+test_34_faq_503020 (tests.test_pennypilot.TestRuleBasedAssistant.test_34_faq_503020) ... ok
+test_35_empty_message (tests.test_pennypilot.TestRuleBasedAssistant.test_35_empty_message) ... ok
+test_36_long_message_truncated_not_crashing (tests.test_pennypilot.TestRuleBasedAssistant.test_36_long_message_truncated_not_crashing) ... ok
+test_10_add_income_and_expense_totals (tests.test_pennypilot.TestTransactionsBudgetsGoals.test_10_add_income_and_expense_totals) ... ok
+test_11_invalid_amount_rejected (tests.test_pennypilot.TestTransactionsBudgetsGoals.test_11_invalid_amount_rejected) ... ok
+test_12_invalid_date_rejected (tests.test_pennypilot.TestTransactionsBudgetsGoals.test_12_invalid_date_rejected) ... ok
+test_13_delete_transaction (tests.test_pennypilot.TestTransactionsBudgetsGoals.test_13_delete_transaction) ... ok
+test_14_budget_create_and_update (tests.test_pennypilot.TestTransactionsBudgetsGoals.test_14_budget_create_and_update) ... ok
+test_15_goal_create_and_contribute (tests.test_pennypilot.TestTransactionsBudgetsGoals.test_15_goal_create_and_contribute) ... ok
+
+----------------------------------------------------------------------
+Ran 38 tests in 8.444s
+
+OK
